@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Tracker - Your Personal Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">
+                    <span class="logo-icon">📊</span>
+                    Life Tracker
+                </h1>
+                <div class="header-actions">
+                    <button id="themeToggle" class="btn btn-icon" title="Toggle Theme">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                    <button id="importBtn" class="btn btn-primary">
+                        📥 Import Excel
+                    </button>
+                    <button id="exportBtn" class="btn btn-secondary">
+                        📤 Export Data
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="dashboard">
+                <span class="tab-icon">🏠</span>
+                Dashboard
+            </button>
+            <button class="tab-btn" data-tab="habits">
+                <span class="tab-icon">✅</span>
+                Habits
+            </button>
+            <button class="tab-btn" data-tab="goals">
+                <span class="tab-icon">🎯</span>
+                Goals
+            </button>
+            <button class="tab-btn" data-tab="mood">
+                <span class="tab-icon">😊</span>
+                Mood
+            </button>
+            <button class="tab-btn" data-tab="journal">
+                <span class="tab-icon">📝</span>
+                Journal
+            </button>
+            <button class="tab-btn" data-tab="analytics">
+                <span class="tab-icon">📈</span>
+                Analytics
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Tab -->
+            <section id="dashboard" class="tab-content active">
+                <div class="dashboard-grid">
+                    <div class="card stats-card">
+                        <div class="card-header">
+                            <h2>📊 Quick Stats</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="stat-item">
+                                <span class="stat-label">Active Habits</span>
+                                <span class="stat-value" id="statHabits">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Goals in Progress</span>
+                                <span class="stat-value" id="statGoals">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Journal Entries</span>
+                                <span class="stat-value" id="statJournals">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Current Streak</span>
+                                <span class="stat-value" id="statStreak">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card recent-card">
+                        <div class="card-header">
+                            <h2>🕐 Recent Activity</h2>
+                        </div>
+                        <div class="card-body">
+                            <div id="recentActivity" class="activity-list">
+                                <p class="empty-state">No recent activity. Start tracking!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h2>📈 Weekly Overview</h2>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="weeklyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Habits Tab -->
+            <section id="habits" class="tab-content">
+                <div class="section-header">
+                    <h2>✅ Habit Tracker</h2>
+                    <button id="addHabitBtn" class="btn btn-primary">+ Add Habit</button>
+                </div>
+                <div id="habitsList" class="habits-grid">
+                    <p class="empty-state">No habits yet. Click "Add Habit" to start tracking!</p>
+                </div>
+            </section>
+
+            <!-- Goals Tab -->
+            <section id="goals" class="tab-content">
+                <div class="section-header">
+                    <h2>🎯 Goals</h2>
+                    <button id="addGoalBtn" class="btn btn-primary">+ Add Goal</button>
+                </div>
+                <div id="goalsList" class="goals-list">
+                    <p class="empty-state">No goals set. Define your goals to track progress!</p>
+                </div>
+            </section>
+
+            <!-- Mood Tab -->
+            <section id="mood" class="tab-content">
+                <div class="section-header">
+                    <h2>😊 Mood Tracker</h2>
+                    <button id="addMoodBtn" class="btn btn-primary">+ Log Mood</button>
+                </div>
+                <div class="mood-container">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Mood History</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="moodChart"></canvas>
+                        </div>
+                    </div>
+                    <div id="moodList" class="mood-list">
+                        <p class="empty-state">No mood entries. Start logging your mood!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Journal Tab -->
+            <section id="journal" class="tab-content">
+                <div class="section-header">
+                    <h2>📝 Journal</h2>
+                    <button id="addJournalBtn" class="btn btn-primary">+ New Entry</button>
+                </div>
+                <div id="journalList" class="journal-list">
+                    <p class="empty-state">No journal entries. Start documenting your journey!</p>
+                </div>
+            </section>
+
+            <!-- Analytics Tab -->
+            <section id="analytics" class="tab-content">
+                <div class="analytics-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>📊 Habits Completion Rate</h2>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="habitsChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>🎯 Goals Progress</h2>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="goalsChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>📅 Activity Calendar</h2>
+                        </div>
+                        <div class="card-body">
+                            <div id="activityCalendar" class="calendar-grid"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal for Adding Items -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Item</h2>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Dynamic content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden file input for Excel import -->
+    <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display: none;">
+
+    <script src="app.js"></script>
+</body>
+</html>
